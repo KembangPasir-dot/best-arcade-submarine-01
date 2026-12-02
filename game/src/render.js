@@ -81,9 +81,10 @@ export function drawTitle(ctx, game, now) {
   ctx.fillStyle = '#cfe8ff';
   ctx.font = '18px "Courier New", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('Shoot down the planes and helicopters', W / 2, 450);
-  ctx.fillText('before they sink you. Grab S / R / H / L', W / 2, 478);
-  ctx.fillText('power-ups. Survive the bomber every 5th wave.', W / 2, 506);
+  ctx.fillText('Sink the warships, down the planes and helicopters,', W / 2, 450);
+  ctx.fillText('and dodge the red villain subs hunting below.', W / 2, 478);
+  ctx.fillText('Grab S / R / H / L power-ups. Survive the bomber', W / 2, 506);
+  ctx.fillText('every 5th wave.', W / 2, 534);
   // Gentle pulse so the prompt is always visible (and always caught on camera).
   ctx.globalAlpha = 0.65 + 0.35 * Math.sin(now * 0.004);
   drawPixelText(ctx, 'PRESS ENTER TO DIVE', W / 2, 590, 30, '#ffffff');

@@ -62,7 +62,7 @@ export const PLANE = [
   '..KKRRRRRRRRRRRRRRKK..',
   '.KRRRRRRRRRRRRRRRRRRK.',
   'KKWWWWWWWWWWWWWWWWWWKK',
-  '.KBBBBBBBBBBBBBBBBBBK..',
+  '.KBBBBBBBBBBBBBBBBBK..',
   '..KKKKKKKKKKKKKKKKKK..',
   '......KYYK..KYYK......',
   '......KKKK..KKKK......',
@@ -76,12 +76,12 @@ export const HELI = [
   '..........KGGGGK............',
   '..........KGCCCGK...........',
   '.........KGGGGGGGGK.........',
-  'KKKKKKKKKGGGGGGGGGGK.......',
-  'KRRRRRRRKGGGGGGGGGGGGK.....',
-  '.KKKKKKKKGGGGGGGGGGK.......',
-  '..........KGGGGGGK.........',
-  '.........KGGK..KGGK........',
-  '.........KGGK..KGGK........',
+  'KKKKKKKKKGGGGGGGGGGK........',
+  'KRRRRRRRKGGGGGGGGGGGGK......',
+  '.KKKKKKKKGGGGGGGGGGK........',
+  '..........KGGGGGGK..........',
+  '.........KGGK..KGGK.........',
+  '.........KGGK..KGGK.........',
   '..........KK....KK..........',
 ];
 
@@ -115,6 +115,67 @@ export const BOMBER = [
   '..........KKKK..........KKKK..............',
 ];
 
+// Surface warship, 28 wide x 11 tall, bow right. Flip horizontally when
+// it sails left. It rides the surface and fires shells down at the sub.
+export const SHIP = [
+  '..................KK........',
+  '.................KWWK.......',
+  '................KWWWWK......',
+  '......KK.......KWWWWWWK.....',
+  '.....KRRK.....KWWWWWWWWK....',
+  '....KRRRRK...KWWWWWWWWWWK...',
+  '...KDDDDDDDDDDDDDDDDDDDDDK..',
+  '..KDDDDDDDDDDDDDDDDDDDDDDDK.',
+  '..KDKKDKKDKKDKKDKKDKKDKDK...',
+  '...KKKKKKKKKKKKKKKKKKKKKK...',
+  '............................',
+];
+
+// Villain submarine, nose DOWN, 18 wide x 22 tall — the player's sub
+// mirrored and recolored: dark crimson hull, black sail, glowing red
+// bands and white skull marks. Nose-down + red = unmistakably hostile,
+// never confused with the player's yellow nose-up sub.
+export const ESUB = [
+  '......KKKK.KKKK...',
+  '......KrrK.KrrK...',
+  '.KK..KrrrrrrK..KK.',
+  '.KrKrrKrrrrKrrKrK.',
+  '..KrKrrrrrrrrKrK..',
+  '..KrrKKKKKKKKrrK..',
+  '..KrrrrrrrrrrrrK..',
+  '...KrrrrrrrrrrK...',
+  '...KrWWKrrKWWKr...',
+  '...KrrrrrrrrrrK...',
+  '...KrrKRRRRKrrK...',
+  '...KrrrrrrrrrrK...',
+  '....KrrrrrrrrK....',
+  '....KrRRRRRRrK....',
+  '....KrrrrrrrrK....',
+  '.....KrrRRrrK.....',
+  '.....KrrrrrrK.....',
+  '......KrWWrK......',
+  '......KrrrrK......',
+  '.......KrrK.......',
+  '.......KrrK.......',
+  '........KK........',
+];
+
+// Enemy torpedo, dives down at the player, 6 wide x 12 tall.
+export const ETORPEDO = [
+  '..KK..',
+  '.KRRK.',
+  'KRRRRK',
+  'KRRRRK',
+  'KRRRRK',
+  'KRRRRK',
+  'KRRRRK',
+  '.KRRK.',
+  '.KRRK.',
+  '..KK..',
+  '......',
+  '......',
+];
+
 // Coastal tank, 16 wide x 10 tall.
 export const TANK = [
   '......KKKK......',
@@ -123,7 +184,7 @@ export const TANK = [
   '...KDDKDDKDDK...',
   '..KDDDDDDDDDDK..',
   '.KDDDDDDDDDDDDK.',
-  '.KDKDKDKDKDKDK.',
+  '.KDKDKDKDKDKDK..',
   '.KKKKKKKKKKKKKK.',
   '..KK..KK..KK....',
   '................',

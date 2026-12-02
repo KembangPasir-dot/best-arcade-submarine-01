@@ -3,7 +3,7 @@
 // box tests, and every kill bursts into coloured particles. Power-ups drift
 // down and grant spread shot, rapid fire, a shield or an extra life.
 
-import { TORPEDO, BULLET, BOMB, drawSprite, spriteWidth, spriteHeight } from './sprites.js';
+import { TORPEDO, ETORPEDO, BULLET, BOMB, drawSprite, spriteWidth, spriteHeight } from './sprites.js';
 import { makeRng, range, pick } from './random.js';
 
 const W = 720;
@@ -40,6 +40,9 @@ export function spawnEnemyShot(sh, ev) {
     sh.enemyShots.push({ kind: 'bomb', x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, r: 10 });
   } else if (ev.type === 'shell') {
     sh.enemyShots.push({ kind: 'shell', x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, r: 8 });
+  } else if (ev.type === 'etorpedo') {
+    // Villain-sub torpedo, dives down at the player's sub.
+    sh.enemyShots.push({ kind: 'etorpedo', x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, r: 8 });
   }
 }
 
@@ -203,6 +206,14 @@ export function drawShots(ctx, sh, now) {
       drawSprite(ctx, BULLET, s.x - 9, s.y - 15, 3);
     } else if (s.kind === 'bomb') {
       drawSprite(ctx, BOMB, s.x - 12, s.y - 12, 3);
+    } else if (s.kind === 'etorpedo') {
+      // Red torpedo diving down, with a bubble wake above it.
+      drawSprite(ctx, ETORPEDO, s.x - 9, s.y - 18, 3);
+      ctx.fillStyle = 'rgba(255, 120, 130, 0.55)';
+      ctx.beginPath();
+      ctx.arc(s.x - 4, s.y - 22, 2.5, 0, Math.PI * 2);
+      ctx.arc(s.x + 5, s.y - 28, 2, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       // Tank shell: bright tracer.
       ctx.fillStyle = '#ff8c1a';

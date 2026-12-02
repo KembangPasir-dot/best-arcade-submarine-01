@@ -1,16 +1,19 @@
-// Enemy air and coastal forces: planes that strafe across the sky and drop
-// bombs, helicopters that hover and shoot at the submarine, tanks anchored
-// to the coastlines, drifting sea mines, and a big bomber boss every 5th
-// wave. Waves escalate in count, speed and toughness.
+// Enemy air, surface and undersea forces: planes that strafe across the
+// sky and drop bombs, helicopters that hover and shoot at the submarine,
+// surface warships that sail the sea and fire shells down, villain
+// submarines that cruise just above the player's depth and launch
+// torpedoes, tanks anchored to the coastlines, drifting sea mines, and a
+// big bomber boss every 5th wave. Waves escalate in count, speed and
+// toughness.
 
-import { PLANE, HELI, BOMBER, TANK, MINE, drawSprite, spriteWidth, spriteHeight } from './sprites.js';
+import { PLANE, HELI, BOMBER, TANK, MINE, SHIP, ESUB, drawSprite, spriteWidth, spriteHeight } from './sprites.js';
 import { makeRng, range, rangeInt, pick } from './random.js';
 import { coastAnchors } from './world.js';
 
 const W = 720;
 const H = 960;
 
-const SCORES = { plane: 100, heli: 150, tank: 80, mine: 60, bomber: 1000 };
+const SCORES = { plane: 100, heli: 150, tank: 80, mine: 60, bomber: 1000, ship: 120, esub: 200 };
 
 export function createEnemies(seed) {
   return {
@@ -37,9 +40,13 @@ export function startWave(en, wave, world) {
   const planes = 6 + wave * 2;
   const helis = 1 + Math.floor(wave / 2);
   const mines = wave >= 2 ? Math.min(6, wave - 1) : 0;
+  const ships = 1 + Math.floor(wave / 2);
+  const esubs = wave >= 2 ? Math.min(3, Math.floor(wave / 2)) : 0;
   for (let i = 0; i < planes; i++) en.queue.push({ kind: 'plane', delay: range(rng, 0.25, 0.7) });
   for (let i = 0; i < helis; i++) en.queue.push({ kind: 'heli', delay: range(rng, 0.5, 1.0) });
   for (let i = 0; i < mines; i++) en.queue.push({ kind: 'mine', delay: range(rng, 0.5, 1.2) });
+  for (let i = 0; i < ships; i++) en.queue.push({ kind: 'ship', delay: range(rng, 0.5, 1.2) });
+  for (let i = 0; i < esubs; i++) en.queue.push({ kind: 'esub', delay: range(rng, 0.6, 1.4) });
   // Shuffle the queue so the wave does not arrive in one predictable block.
   for (let i = en.queue.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -165,6 +172,57 @@ function makeMine(rng, wave) {
   };
 }
 
+/** Surface warship: sails the sea across the screen, fires aimed shells down. */
+function makeShip(rng, wave) {
+  const dir = rng() < 0.5 ? 1 : -1;
+  const speed = range(rng, 55, 95) + wave * 3;
+  const y = range(rng, 130, 320);
+  const scale = 3;
+  return {
+    kind: 'ship',
+    x: dir > 0 ? -100 : W + 20,
+    y,
+    w: spriteWidth(SHIP, scale),
+    h: spriteHeight(SHIP, scale),
+    scale,
+    vx: speed * dir,
+    vy: 0,
+    hp: 2 + Math.floor(wave / 4),
+    maxHp: 2 + Math.floor(wave / 4),
+    dir,
+    shootTimer: range(rng, 1.2, 2.4),
+    t: 0,
+  };
+}
+
+/**
+ * Villain submarine: cruises horizontally just above the player's patrol
+ * band (y 460-560, player band starts at 620), so it sits low and near
+ * the player's depth, and launches torpedoes down at the player's sub.
+ */
+function makeEsub(rng, wave) {
+  const dir = rng() < 0.5 ? 1 : -1;
+  const speed = range(rng, 70, 115) + wave * 3;
+  const y = range(rng, 460, 560);
+  const scale = 3;
+  return {
+    kind: 'esub',
+    x: dir > 0 ? -80 : W + 20,
+    y,
+    baseY: y,
+    w: spriteWidth(ESUB, scale),
+    h: spriteHeight(ESUB, scale),
+    scale,
+    vx: speed * dir,
+    vy: 0,
+    hp: 3 + Math.floor(wave / 4),
+    maxHp: 3 + Math.floor(wave / 4),
+    dir,
+    torpTimer: range(rng, 1.4, 2.6),
+    t: 0,
+  };
+}
+
 export function updateEnemies(en, dt, now, player, world, events) {
   const rng = en.rng;
   // Spawn from the queue.
@@ -176,6 +234,8 @@ export function updateEnemies(en, dt, now, player, world, events) {
       if (next.kind === 'plane') en.list.push(makePlane(rng, en.wave));
       else if (next.kind === 'heli') en.list.push(makeHeli(rng, en.wave));
       else if (next.kind === 'mine') en.list.push(makeMine(rng, en.wave));
+      else if (next.kind === 'ship') en.list.push(makeShip(rng, en.wave));
+      else if (next.kind === 'esub') en.list.push(makeEsub(rng, en.wave));
       else if (next.kind === 'bomber') {
         const b = makeBomber(en.wave);
         en.list.push(b);
@@ -252,6 +312,31 @@ export function updateEnemies(en, dt, now, player, world, events) {
     } else if (e.kind === 'mine') {
       e.y += e.vy * dt;
       e.x += Math.sin(e.t * 1.8 + e.bob) * 22 * dt;
+    } else if (e.kind === 'ship') {
+      e.x += e.vx * dt;
+      e.shootTimer -= dt;
+      if (e.shootTimer <= 0 && e.x > 20 && e.x < W - 20) {
+        e.shootTimer = range(rng, 2.0, 3.2);
+        // Aimed shell down at the sub.
+        const dx = px - (e.x + e.w / 2);
+        const dy = py - (e.y + e.h / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const sp = 240;
+        events.push({ type: 'shell', x: e.x + e.w / 2, y: e.y + e.h, vx: (dx / d) * sp, vy: Math.abs((dy / d) * sp) });
+      }
+    } else if (e.kind === 'esub') {
+      e.x += e.vx * dt;
+      e.y = e.baseY + Math.sin(e.t * 1.4) * 14; // gentle depth bob
+      e.torpTimer -= dt;
+      if (e.torpTimer <= 0 && e.x > 20 && e.x < W - 20) {
+        e.torpTimer = range(rng, 1.8, 3.0);
+        // Torpedo aimed down at the player's sub.
+        const dx = px - (e.x + e.w / 2);
+        const dy = py - (e.y + e.h / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const sp = 300;
+        events.push({ type: 'etorpedo', x: e.x + e.w / 2, y: e.y + e.h, vx: (dx / d) * sp, vy: Math.abs((dy / d) * sp) });
+      }
     }
   }
 
@@ -260,6 +345,8 @@ export function updateEnemies(en, dt, now, player, world, events) {
     if (e.kind === 'plane') return e.x > -120 && e.x < W + 60;
     if (e.kind === 'mine') return e.y < H + 60;
     if (e.kind === 'tank') return e.y < H + 40;
+    if (e.kind === 'ship') return e.x > -140 && e.x < W + 60;
+    if (e.kind === 'esub') return e.x > -120 && e.x < W + 60;
     return true;
   });
 
@@ -310,6 +397,17 @@ export function drawEnemies(ctx, en, now) {
       drawSprite(ctx, TANK, e.x, e.y, e.scale);
     } else if (e.kind === 'mine') {
       drawSprite(ctx, MINE, e.x, e.y, e.scale);
+    } else if (e.kind === 'ship') {
+      drawSprite(ctx, SHIP, e.x, e.y, e.scale, e.dir < 0);
+    } else if (e.kind === 'esub') {
+      // Pulsing red menace glow — the villain sub can never be mistaken
+      // for the player's yellow sub.
+      const pulse = 0.20 + Math.sin(now / 160) * 0.09;
+      ctx.fillStyle = `rgba(255, 46, 77, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(e.x + e.w / 2, e.y + e.h / 2, e.w * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+      drawSprite(ctx, ESUB, e.x, e.y, e.scale);
     }
     // Small damage flash: draw a white outline box when recently hit.
     if (e.flashUntil && now < e.flashUntil) {

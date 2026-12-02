@@ -7,9 +7,10 @@
 Entry for [Make the best arcade game](https://make.fun/bounty/best-arcade-game-20261201-2000)
 on [make.fun](https://make.fun). A colourful retro vertical shoot-'em-up:
 you pilot a submarine along the bottom of the strait and fire torpedoes
-upward at the planes and helicopters flying overhead. Game Boy soul, full
-colour — saturated pixel art, bright explosions, and a scrolling sea with
-coastlines, islets and clouds.
+upward at the warships, planes and helicopters crossing overhead — while
+red villain submarines cruise just above your depth and launch torpedoes
+back at you. Game Boy soul, full colour — saturated pixel art, bright
+explosions, and a scrolling sea with coastlines, islets and clouds.
 
 ## How to play
 
@@ -18,8 +19,9 @@ coastlines, islets and clouds.
 - **Space / click** — torpedo burst (5-way fan, 1.6s cooldown).
 - **P** — pause · **M** — mute · **Enter** — start / restart.
 
-Shoot planes (100 pts), helicopters (150), coastal tanks (80), sea mines
-(60) and the big bomber boss every 5th wave (1000). Chained kills build a
+Shoot planes (100 pts), helicopters (150), warships (120), villain
+submarines (200 — they sit low and shoot back), coastal tanks (80), sea
+mines (60) and the big bomber boss every 5th wave (1000). Chained kills build a
 combo multiplier up to x5. Destroyed enemies sometimes drop power-ups:
 **S** spread shot, **R** rapid fire, **H** shield, **L** extra life.
 Clear a wave for a 250 × wave bonus. You have 3 lives; a hit costs one
@@ -48,7 +50,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 - `game/src/sprites.js` — hand-drawn pixel-art sprites and the renderer.
 - `game/src/world.js` — scrolling sea, coastlines, islets, clouds.
 - `game/src/player.js` — the submarine: steering, firing, power-ups.
-- `game/src/enemies.js` — planes, helicopters, tanks, mines, bomber boss, waves.
+- `game/src/enemies.js` — planes, helicopters, warships, villain subs, tanks, mines, bomber boss, waves.
 - `game/src/shots.js` — torpedoes, enemy fire, explosions, collisions.
 - `game/src/render.js` — HUD (score, lives, wave) and title / game-over screens.
 - `game/src/input.js` — keyboard + mouse.
